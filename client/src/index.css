@@ -30,73 +30,48 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
 
-  --font-sans: "Inter", sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Rajdhani", sans-serif;
+  --font-display: "Black Ops One", cursive;
+  --font-mono: "Share Tech Mono", monospace;
+  
+  --ease-cyber: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 :root {
-  /* Dark Mode Default - Slate & Amber Theme */
-  --background: 222 47% 11%; /* Slate 950 */
-  --foreground: 210 40% 98%; /* Slate 50 */
+  /* Cyberpunk Pirate Theme */
+  /* Background: Deep Void Black/Blue */
+  --background: 240 20% 4%; 
+  --foreground: 180 10% 90%;
   
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
+  --card: 240 15% 8%;
+  --card-foreground: 180 20% 90%;
   
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 240 15% 8%;
+  --popover-foreground: 180 20% 90%;
   
-  --primary: 32 95% 55%; /* Amber 500 */
-  --primary-foreground: 222 47% 11%;
+  /* Primary: Neon Flame Orange (One Piece Fire) */
+  --primary: 15 100% 60%; 
+  --primary-foreground: 0 0% 0%;
   
-  --secondary: 217 33% 17%; /* Slate 900 */
-  --secondary-foreground: 210 40% 98%;
+  /* Secondary: Cyber Cyan (Edgerunners Contrast) */
+  --secondary: 180 100% 50%;
+  --secondary-foreground: 0 0% 0%;
   
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
+  --muted: 240 10% 15%;
+  --muted-foreground: 240 20% 60%;
   
-  --accent: 32 95% 55%;
-  --accent-foreground: 222 47% 11%;
+  /* Accent: Acid Yellow */
+  --accent: 60 100% 50%;
+  --accent-foreground: 0 0% 0%;
   
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
   
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 32 95% 55%;
+  --border: 240 20% 20%;
+  --input: 240 20% 15%;
+  --ring: 15 100% 60%;
   
-  --radius: 0.5rem;
-}
-
-.light {
-  /* Light Mode - Warm/Paper feel */
-  --background: 40 20% 97%; /* Warm paper */
-  --foreground: 222 47% 11%;
-  
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  
-  --primary: 32 95% 50%; /* Amber 600 */
-  --primary-foreground: 210 40% 98%;
-  
-  --secondary: 40 20% 92%;
-  --secondary-foreground: 222 47% 11%;
-  
-  --muted: 40 20% 92%;
-  --muted-foreground: 215 16% 47%;
-  
-  --accent: 40 20% 92%;
-  --accent-foreground: 222 47% 11%;
-  
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
-  
-  --border: 40 10% 88%;
-  --input: 40 10% 88%;
-  --ring: 32 95% 50%;
+  --radius: 0px; /* Sharp edges for Cyberpunk */
 }
 
 @layer base {
@@ -105,17 +80,65 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    background-image: 
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+      linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 2px, 3px 100%;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply font-display tracking-wider uppercase;
   }
 }
 
 @layer utilities {
   .text-glow {
-    text-shadow: 0 0 10px hsla(32, 95%, 55%, 0.5);
+    text-shadow: 0 0 10px hsla(var(--primary), 0.7), 0 0 20px hsla(var(--primary), 0.5);
+  }
+  .text-glow-cyan {
+    text-shadow: 0 0 10px hsla(var(--secondary), 0.7), 0 0 20px hsla(var(--secondary), 0.5);
   }
   .border-glow {
-    box-shadow: 0 0 10px hsla(32, 95%, 55%, 0.2);
+    box-shadow: 0 0 10px hsla(var(--primary), 0.3), inset 0 0 10px hsla(var(--primary), 0.1);
+  }
+  .clip-corner {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 15px),
+      calc(100% - 15px) 100%,
+      0 100%
+    );
+  }
+  .clip-corner-tl {
+    clip-path: polygon(
+      15px 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 15px
+    );
+  }
+  
+  /* Glitch Animation */
+  @keyframes glitch {
+    0% { transform: translate(0) }
+    20% { transform: translate(-2px, 2px) }
+    40% { transform: translate(-2px, -2px) }
+    60% { transform: translate(2px, 2px) }
+    80% { transform: translate(2px, -2px) }
+    100% { transform: translate(0) }
+  }
+  .animate-glitch {
+    animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+  }
+  
+  .bg-scanlines {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.5) 2px,
+      rgba(0, 0, 0, 0.5) 4px
+    );
   }
 }

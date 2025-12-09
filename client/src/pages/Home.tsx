@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Shield, Radio, Share2, ArrowRight, Zap, Globe, Lock } from "lucide-react";
+import { Shield, Radio, Share2, Zap, Skull, Flame, Crosshair } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import heroImage from "@assets/generated_images/dark_web3_network_node_map_with_glowing_amber_embers.png";
+import heroImage from "@assets/generated_images/cyberpunk_pirate_data-ship_burning_with_digital_fire_in_a_neon_city_glitchscape.png";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground overflow-hidden font-sans">
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         {/* Background Image with Overlay */}
@@ -14,34 +15,33 @@ export default function Home() {
           <img 
             src={heroImage} 
             alt="Kindling Network" 
-            className="w-full h-full object-cover opacity-30"
+            className="w-full h-full object-cover opacity-60 mix-blend-screen"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background))_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="absolute inset-0 bg-scanlines opacity-20 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background))_90%)]" />
         </div>
 
         <div className="container relative z-10 px-4 pt-20">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
+          <div className="max-w-5xl mx-auto text-center space-y-8">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-mono mb-6">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                </span>
-                Mainnet Alpha Live
+              <div className="inline-flex items-center gap-2 px-4 py-1 mb-8 border border-primary/50 bg-black/50 backdrop-blur clip-corner">
+                <span className="w-2 h-2 bg-primary animate-pulse" />
+                <span className="font-mono text-sm text-primary tracking-widest uppercase">System Breach Detected // Mainnet Alpha</span>
               </div>
               
-              <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight text-white mb-6 text-glow">
-                Ignite Your <br/>
-                <span className="text-primary">Local Network</span>
+              <h1 className="text-6xl md:text-8xl font-display font-bold tracking-tighter text-white mb-6 uppercase leading-[0.85]">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400">Ignite The</span>
+                <span className="block text-primary text-glow glitch-text" data-text="SIGNAL">SIGNAL</span>
               </h1>
               
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                A privacy-preserving content layer built on Kusama. Share location-aware content without revealing your exact coordinates using Zero-Knowledge proofs.
+              <p className="text-xl md:text-2xl text-cyan-400/80 font-mono max-w-3xl mx-auto leading-relaxed border-l-2 border-primary/50 pl-6 text-left md:text-center md:border-l-0 md:pl-0">
+                Burn the centralized web. A pirate network built on Kusama. <br className="hidden md:block"/>
+                Share location-aware content. Zero traces.
               </p>
             </motion.div>
 
@@ -49,52 +49,66 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-12"
             >
               <Link href="/dashboard">
-                <Button size="lg" className="h-12 px-8 text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
-                  Start Kindling <Zap className="w-5 h-5 ml-2" />
+                <Button size="lg" className="h-14 px-10 text-xl font-display tracking-wider bg-primary hover:bg-primary/90 text-black clip-corner relative overflow-hidden group">
+                  <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 transform skew-y-12" />
+                  <span className="relative flex items-center gap-2">
+                    Jack In <Zap className="w-6 h-6 fill-current" />
+                  </span>
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="h-12 px-8 text-lg border-white/10 hover:bg-white/5">
-                Read Whitepaper
+              <Button size="lg" variant="outline" className="h-14 px-10 text-xl font-display tracking-wider border-cyan-500/50 text-cyan-400 hover:bg-cyan-950/30 hover:text-cyan-300 clip-corner">
+                Whitepaper_v1.0
               </Button>
             </motion.div>
           </div>
         </div>
+        
+        {/* Decorative HUD Elements */}
+        <div className="absolute bottom-10 left-10 font-mono text-xs text-primary/50 hidden md:block">
+          COORD: 34.0522° N, 118.2437° W<br/>
+          NET_STATUS: UNSTABLE<br/>
+          ENCRYPTION: AES-256-GCM
+        </div>
+        <div className="absolute top-1/2 right-10 -translate-y-1/2 w-1 h-32 bg-primary/20 hidden md:block">
+          <div className="w-full h-1/3 bg-primary animate-pulse" />
+        </div>
       </section>
 
       {/* Features Grid */}
-      <section className="py-24 bg-secondary/30 border-t border-white/5">
-        <div className="container px-4 mx-auto">
+      <section className="py-32 bg-background border-t border-primary/20 relative">
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20" />
+        <div className="container px-4 mx-auto relative z-10">
           <div className="grid md:grid-cols-3 gap-8">
             <FeatureCard 
-              icon={<Shield className="w-8 h-8 text-primary" />}
-              title="ZK-Location Proofs"
-              description="Prove you are within a zone without revealing your exact GPS coordinates. Your privacy is mathematically guaranteed."
+              icon={<Shield className="w-10 h-10 text-primary" />}
+              title="Ghost Protocol"
+              description="Prove your zone without revealing coordinates. ZK-SNARKs shield your physical location from the corporate eye."
             />
             <FeatureCard 
-              icon={<Radio className="w-8 h-8 text-blue-400" />}
-              title="Directional Discovery"
-              description="Navigate to content using a compass bearing rather than a map pin. Explore your surroundings intuitively."
+              icon={<Crosshair className="w-10 h-10 text-cyan-400" />}
+              title="Dead Reckoning"
+              description="Navigate to content drops using compass bearings. No map pins. Hunt for the signal in the real world."
             />
             <FeatureCard 
-              icon={<Share2 className="w-8 h-8 text-purple-400" />}
-              title="Decentralized Mesh"
-              description="Content is stored and served by community nodes. Earn KNDL tokens for contributing storage and bandwidth."
+              icon={<Skull className="w-10 h-10 text-yellow-400" />}
+              title="Pirate Mesh"
+              description="Infrastructure run by the outcasts. Earn KNDL tokens for hosting encrypted shards on your local rig."
             />
           </div>
         </div>
       </section>
 
       {/* Stats Section */}
-      <section className="py-24 border-t border-white/5">
+      <section className="py-24 border-y border-primary/20 bg-black/50 backdrop-blur-sm">
         <div className="container px-4 mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <StatItem value="12,403" label="Active Nodes" />
-            <StatItem value="1.2 PB" label="Network Storage" />
-            <StatItem value="850k" label="ZK Proofs Verified" />
-            <StatItem value="$4.2M" label="Content Value" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+            <StatItem value="12,403" label="Rogue Nodes" color="text-primary" />
+            <StatItem value="1.2 PB" label="Encrypted Data" color="text-cyan-400" />
+            <StatItem value="850k" label="Ghost Proofs" color="text-yellow-400" />
+            <StatItem value="$4.2M" label="Bounty Pool" color="text-white" />
           </div>
         </div>
       </section>
@@ -104,21 +118,26 @@ export default function Home() {
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
-    <div className="p-6 rounded-2xl bg-card border border-white/5 hover:border-primary/20 transition-all hover:bg-white/5 group">
-      <div className="mb-4 p-3 rounded-xl bg-white/5 w-fit group-hover:scale-110 transition-transform duration-300">
+    <div className="p-8 bg-card/50 border border-white/5 hover:border-primary/50 transition-all group relative overflow-hidden clip-corner-tl">
+      <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-bl-full transform translate-x-10 -translate-y-10 group-hover:bg-primary/10 transition-colors" />
+      
+      <div className="mb-6 p-4 bg-black/50 border border-white/10 w-fit group-hover:scale-110 transition-transform duration-300 group-hover:border-primary/50 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
         {icon}
       </div>
-      <h3 className="text-xl font-display font-bold mb-2 group-hover:text-primary transition-colors">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed">{description}</p>
+      <h3 className="text-2xl font-display font-bold mb-4 group-hover:text-primary transition-colors uppercase tracking-wide">{title}</h3>
+      <p className="text-muted-foreground font-mono leading-relaxed text-sm">{description}</p>
     </div>
   );
 }
 
-function StatItem({ value, label }: { value: string, label: string }) {
+function StatItem({ value, label, color }: { value: string, label: string, color: string }) {
   return (
-    <div className="space-y-2">
-      <div className="text-4xl font-mono font-bold text-white">{value}</div>
-      <div className="text-sm text-muted-foreground uppercase tracking-wider">{label}</div>
+    <div className="space-y-2 relative group cursor-default">
+      <div className={cn("text-5xl font-display font-bold text-glow", color)}>{value}</div>
+      <div className="text-xs font-mono text-muted-foreground uppercase tracking-[0.2em] group-hover:text-white transition-colors">
+        {label}
+      </div>
+      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-primary group-hover:w-1/2 transition-all duration-300" />
     </div>
   );
 }

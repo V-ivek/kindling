@@ -2,6 +2,7 @@ import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
 import { useEffect, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { MapPin } from "lucide-react";
 
 // Fix for default markers in React-Leaflet
 const icon = L.icon({
@@ -12,6 +13,7 @@ const icon = L.icon({
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
   shadowSize: [41, 41],
+  className: "hue-rotate-[140deg] invert"
 });
 
 export function PublisherMap() {
@@ -22,19 +24,29 @@ export function PublisherMap() {
     setPosition([37.7749, -122.4194]);
   }, []);
 
-  if (!position) return <div className="w-full h-[400px] bg-secondary/20 animate-pulse rounded-lg" />;
+  if (!position) return <div className="w-full h-[400px] bg-secondary/20 animate-pulse rounded-none" />;
 
   return (
-    <div className="w-full h-[500px] rounded-lg overflow-hidden border border-white/10 shadow-2xl relative">
-      <div className="absolute top-4 right-4 z-[400] bg-background/90 backdrop-blur px-3 py-1 rounded text-xs font-mono border border-white/10">
-        Network Status: Active
+    <div className="w-full h-[500px] overflow-hidden border border-primary/30 shadow-[0_0_20px_rgba(255,95,31,0.1)] relative group">
+      {/* Map Overlay UI */}
+      <div className="absolute top-4 right-4 z-[400] bg-black/80 backdrop-blur px-4 py-2 text-xs font-mono border border-primary/50 text-primary uppercase tracking-widest clip-corner">
+        <span className="animate-pulse mr-2">●</span>
+        Net_Status: Live
       </div>
       
+      <div className="absolute bottom-4 left-4 z-[400] bg-black/80 backdrop-blur px-4 py-2 text-xs font-mono border border-cyan-500/50 text-cyan-400 uppercase tracking-widest clip-corner">
+        Grid: Sector 7
+      </div>
+
+      {/* Grid Overlay */}
+      <div className="absolute inset-0 z-[300] pointer-events-none bg-[linear-gradient(rgba(255,95,31,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,95,31,0.1)_1px,transparent_1px)] bg-[size:40px_40px] opacity-20" />
+      <div className="absolute inset-0 z-[300] pointer-events-none shadow-[inset_0_0_50px_rgba(0,0,0,0.8)]" />
+
       <MapContainer 
         center={position} 
         zoom={13} 
-        style={{ height: "100%", width: "100%" }}
-        className="z-0"
+        style={{ height: "100%", width: "100%", background: '#050505' }}
+        className="z-0 grayscale contrast-[1.2] brightness-75"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -43,10 +55,10 @@ export function PublisherMap() {
         
         {/* User Location */}
         <Marker position={position} icon={icon}>
-          <Popup>
-            <div className="p-2">
-              <h3 className="font-bold text-primary">Your Node</h3>
-              <p className="text-sm">Providing storage & compute</p>
+          <Popup className="font-mono text-xs">
+            <div className="p-2 bg-black text-primary border border-primary">
+              <h3 className="font-bold uppercase tracking-wider mb-1">Target_Node</h3>
+              <p className="text-white">Providing storage & compute</p>
             </div>
           </Popup>
         </Marker>
@@ -56,11 +68,11 @@ export function PublisherMap() {
           center={position}
           radius={2000}
           pathOptions={{ 
-            color: "hsl(32, 95%, 55%)", 
-            fillColor: "hsl(32, 95%, 55%)", 
+            color: "#ff5f1f", 
+            fillColor: "#ff5f1f", 
             fillOpacity: 0.1,
             weight: 1,
-            dashArray: "5, 10"
+            dashArray: "4, 8"
           }} 
         />
 
