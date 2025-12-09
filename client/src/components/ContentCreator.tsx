@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,26 +8,97 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, MapPin, Loader2, CheckCircle2, AlertTriangle, Radio } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  tags: z.string(),
+  body: z.string().min(10, "Description must be at least 10 characters"),
+  precision: z.string(),
 });
 
 export function ContentCreator() {
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
   const [isVerifying, setIsVerifying] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
+  const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationProof, setLocationProof] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        },
+        () => {
+          // Fallback to San Francisco
+          setLocation({
+            latitude: 37.7749,
+            longitude: -122.4194,
+          });
+        }
+      );
+    } else {
+      setLocation({
+        latitude: 37.7749,
+        longitude: -122.4194,
+      });
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
-      description: "",
-      tags: "",
+      body: "",
+      precision: "local",
+    },
+  });
+
+  const createContentMutation = useMutation({
+    mutationFn: async (values: z.infer<typeof formSchema>) => {
+      if (!location) throw new Error("Location not available");
+      
+      const response = await fetch("/api/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: values.title,
+          body: values.body,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          precision: values.precision,
+          locationProof: locationProof,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create content");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["content"] });
+      toast({
+        title: "SIGNAL_BROADCAST_SUCCESS",
+        description: "Content encrypted and distributed to the mesh.",
+      });
+      form.reset();
+      setIsVerified(false);
+      setLocationProof(null);
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "BROADCAST_FAILED",
+        description: "Unable to distribute content. Check network connection.",
+      });
     },
   });
 
@@ -36,6 +107,8 @@ export function ContentCreator() {
     setTimeout(() => {
       setIsVerifying(false);
       setIsVerified(true);
+      const mockProof = "0x" + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join("");
+      setLocationProof(mockProof);
       toast({
         title: "LOCATION_LOCK_ESTABLISHED",
         description: "Cryptographic anchor set to current zone.",
@@ -53,17 +126,7 @@ export function ContentCreator() {
       return;
     }
 
-    setIsSubmitting(true);
-    // Simulate IPFS upload and chain tx
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast({
-        title: "SIGNAL_BROADCAST_SUCCESS",
-        description: "Content encrypted and distributed to the mesh.",
-      });
-      form.reset();
-      setIsVerified(false);
-    }, 2000);
+    createContentMutation.mutate(values);
   }
 
   return (
@@ -91,6 +154,7 @@ export function ContentCreator() {
                       placeholder="e.g. DATA_DROP_01" 
                       {...field} 
                       className="bg-black/40 border-white/10 rounded-none focus:border-primary font-mono" 
+                      data-testid="input-title"
                     />
                   </FormControl>
                   <FormMessage />
@@ -100,7 +164,7 @@ export function ContentCreator() {
             
             <FormField
               control={form.control}
-              name="description"
+              name="body"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Payload</FormLabel>
@@ -108,9 +172,34 @@ export function ContentCreator() {
                     <Textarea 
                       placeholder="Enter encrypted message..." 
                       className="min-h-[150px] bg-black/40 border-white/10 rounded-none focus:border-primary font-mono text-sm" 
-                      {...field} 
+                      {...field}
+                      data-testid="input-body"
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="precision"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Masking Precision</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="bg-black/40 border-white/10 rounded-none font-mono">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="bg-card border-primary/30 rounded-none">
+                      <SelectItem value="exact" className="font-mono text-xs">EXACT (0-10m)</SelectItem>
+                      <SelectItem value="precise" className="font-mono text-xs">PRECISE (10-100m)</SelectItem>
+                      <SelectItem value="local" className="font-mono text-xs">LOCAL (100m-1km)</SelectItem>
+                      <SelectItem value="regional" className="font-mono text-xs">REGIONAL (1-10km)</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -125,7 +214,9 @@ export function ContentCreator() {
                 </div>
                 <div>
                   <div className="text-sm font-bold font-display uppercase tracking-wide text-foreground">Geo-Lock Required</div>
-                  <div className="text-[10px] font-mono text-muted-foreground uppercase">Anchor content to Sector 7</div>
+                  <div className="text-[10px] font-mono text-muted-foreground uppercase">
+                    {location ? `Lat: ${location.latitude.toFixed(4)}, Lng: ${location.longitude.toFixed(4)}` : "Acquiring location..."}
+                  </div>
                 </div>
               </div>
               
@@ -134,11 +225,12 @@ export function ContentCreator() {
                 variant="outline"
                 size="sm"
                 onClick={handleVerify}
-                disabled={isVerifying || isVerified}
+                disabled={isVerifying || isVerified || !location}
                 className={isVerified 
                   ? "bg-green-500/20 text-green-500 border-green-500/50 hover:bg-green-500/30 rounded-none font-mono text-xs uppercase" 
                   : "bg-transparent border-primary/50 text-primary hover:bg-primary/10 rounded-none font-mono text-xs uppercase"
                 }
+                data-testid="button-verify"
               >
                 {isVerifying ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -159,10 +251,11 @@ export function ContentCreator() {
             <Button 
               type="submit" 
               className="w-full h-12 bg-primary hover:bg-primary/90 text-black font-display tracking-widest uppercase text-lg clip-corner relative overflow-hidden group" 
-              disabled={isSubmitting}
+              disabled={createContentMutation.isPending}
+              data-testid="button-submit"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 transform skew-y-12" />
-              {isSubmitting ? (
+              {createContentMutation.isPending ? (
                 <>
                   <Loader2 className="w-5 h-5 mr-2 animate-spin" />
                   ENCRYPTING...

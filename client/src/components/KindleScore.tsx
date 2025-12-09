@@ -11,17 +11,28 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Zap, HardDrive, Wifi, Clock, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import type { NodeMetrics } from "@shared/schema";
 
-const data = [
-  { subject: "STORAGE", A: 120, fullMark: 150 },
-  { subject: "COMPUTE", A: 98, fullMark: 150 },
-  { subject: "BANDWIDTH", A: 86, fullMark: 150 },
-  { subject: "UPTIME", A: 99, fullMark: 150 },
-  { subject: "REP", A: 85, fullMark: 150 },
-  { subject: "QUALITY", A: 65, fullMark: 150 },
-];
+export function KindleScore() {
+  const { data: metrics } = useQuery<NodeMetrics>({
+    queryKey: ["nodeMetrics"],
+    queryFn: async () => {
+      const response = await fetch("/api/node/metrics");
+      if (!response.ok) throw new Error("Failed to fetch metrics");
+      return response.json();
+    },
+  });
 
-export function KindleScore({ score = 1250 }: { score?: number }) {
+  const data = metrics ? [
+    { subject: "STORAGE", A: metrics.storage, fullMark: 150 },
+    { subject: "COMPUTE", A: metrics.compute, fullMark: 150 },
+    { subject: "BANDWIDTH", A: metrics.bandwidth, fullMark: 150 },
+    { subject: "UPTIME", A: metrics.uptime, fullMark: 150 },
+    { subject: "REP", A: metrics.reputation, fullMark: 150 },
+    { subject: "QUALITY", A: metrics.quality, fullMark: 150 },
+  ] : [];
+
   return (
     <Card className="h-full bg-card border-primary/20 clip-corner relative overflow-hidden">
       <div className="absolute top-0 right-0 p-2 opacity-20">
@@ -42,7 +53,7 @@ export function KindleScore({ score = 1250 }: { score?: number }) {
             </CardDescription>
           </div>
           <div className="text-4xl font-display font-bold text-primary text-glow tracking-tighter">
-            {score}
+            {metrics?.kindleScore ?? 1250}
           </div>
         </div>
       </CardHeader>

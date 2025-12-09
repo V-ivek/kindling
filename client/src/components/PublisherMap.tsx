@@ -1,8 +1,10 @@
 import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { MapPin } from "lucide-react";
+import type { Content } from "@shared/schema";
 
 // Fix for default markers in React-Leaflet
 const icon = L.icon({
@@ -19,9 +21,28 @@ const icon = L.icon({
 export function PublisherMap() {
   const [position, setPosition] = useState<[number, number] | null>(null);
 
+  const { data: content = [] } = useQuery<Content[]>({
+    queryKey: ["content"],
+    queryFn: async () => {
+      const response = await fetch("/api/content");
+      if (!response.ok) throw new Error("Failed to fetch content");
+      return response.json();
+    },
+  });
+
   useEffect(() => {
-    // Default to San Francisco for demo
-    setPosition([37.7749, -122.4194]);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setPosition([pos.coords.latitude, pos.coords.longitude]);
+        },
+        () => {
+          setPosition([37.7749, -122.4194]);
+        }
+      );
+    } else {
+      setPosition([37.7749, -122.4194]);
+    }
   }, []);
 
   if (!position) return <div className="w-full h-[400px] bg-secondary/20 animate-pulse rounded-none" />;
@@ -35,7 +56,7 @@ export function PublisherMap() {
       </div>
       
       <div className="absolute bottom-4 left-4 z-[400] bg-black/80 backdrop-blur px-4 py-2 text-xs font-mono border border-cyan-500/50 text-cyan-400 uppercase tracking-widest clip-corner">
-        Grid: Sector 7
+        Signals: {content.length}
       </div>
 
       {/* Grid Overlay */}
@@ -57,8 +78,8 @@ export function PublisherMap() {
         <Marker position={position} icon={icon}>
           <Popup className="font-mono text-xs">
             <div className="p-2 bg-black text-primary border border-primary">
-              <h3 className="font-bold uppercase tracking-wider mb-1">Target_Node</h3>
-              <p className="text-white">Providing storage & compute</p>
+              <h3 className="font-bold uppercase tracking-wider mb-1">Your_Node</h3>
+              <p className="text-white">Current Location</p>
             </div>
           </Popup>
         </Marker>
@@ -76,13 +97,27 @@ export function PublisherMap() {
           }} 
         />
 
-        {/* Other Nodes (Mock) */}
-        <Marker position={[37.785, -122.40]} icon={icon}>
-          <Popup>Node ID: K-8291</Popup>
-        </Marker>
-        <Marker position={[37.765, -122.43]} icon={icon}>
-          <Popup>Node ID: K-1123</Popup>
-        </Marker>
+        {/* Content Markers */}
+        {content.map((item) => (
+          <Marker 
+            key={item.id} 
+            position={[item.latitude, item.longitude]} 
+            icon={icon}
+          >
+            <Popup className="font-mono text-xs">
+              <div className="p-2 bg-black text-primary border border-primary min-w-[200px]">
+                <h3 className="font-bold uppercase tracking-wider mb-1 text-white">{item.title}</h3>
+                <p className="text-white text-xs mb-2">{item.body.substring(0, 100)}...</p>
+                <div className="text-[10px] text-cyan-400">
+                  Precision: {item.precision.toUpperCase()}
+                </div>
+                <div className="text-[10px] text-muted-foreground">
+                  {new Date(item.createdAt).toLocaleString()}
+                </div>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
       </MapContainer>
     </div>
   );
