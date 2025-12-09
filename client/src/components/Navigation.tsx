@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Flame, Map, Shield, LayoutDashboard, Radio, Skull } from "lucide-react";
+import { Flame, Map, Shield, LayoutDashboard, Radio } from "lucide-react";
 import { WalletConnect } from "./WalletConnect";
 import { cn } from "@/lib/utils";
 
@@ -26,14 +26,14 @@ export function Navigation() {
           <div className="flex items-center gap-3 group cursor-pointer">
             <div className="relative p-2">
               <div className="absolute inset-0 bg-primary/20 transform skew-x-12 group-hover:bg-primary/40 transition-colors border border-primary/30" />
-              <Skull className="w-6 h-6 text-primary relative z-10" />
+              <Flame className="w-6 h-6 text-primary relative z-10 animate-pulse" />
             </div>
             <div className="flex flex-col">
               <span className="font-display font-bold text-2xl tracking-wider text-foreground leading-none">
                 KINDLING
               </span>
               <span className="font-mono text-[10px] text-primary tracking-[0.3em] leading-none">
-                NET.PIRATES
+                NET.EMBER
               </span>
             </div>
           </div>

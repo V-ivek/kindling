@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Shield, Share2, Zap, Skull, Crosshair } from "lucide-react";
+import { Shield, Share2, Zap, Flame, Crosshair } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -24,16 +24,16 @@ export default function Home() {
             >
               <div className="inline-flex items-center gap-2 px-4 py-1 mb-8 border border-primary/50 bg-black/50 backdrop-blur clip-corner">
                 <span className="w-2 h-2 bg-primary animate-pulse" />
-                <span className="font-mono text-sm text-primary tracking-widest uppercase">System Breach Detected // Mainnet Alpha</span>
+                <span className="font-mono text-sm text-primary tracking-widest uppercase">System Online // Mainnet Alpha</span>
               </div>
               
-              <h1 className="text-6xl md:text-8xl font-display font-bold tracking-tighter text-white mb-6 uppercase leading-[0.85]">
+              <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tighter text-white mb-6 uppercase leading-[0.9]">
                 <span className="block text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400">Ignite The</span>
                 <span className="block text-primary text-glow glitch-text" data-text="SIGNAL">SIGNAL</span>
               </h1>
               
               <p className="text-xl md:text-2xl text-cyan-400/80 font-mono max-w-3xl mx-auto leading-relaxed border-l-2 border-primary/50 pl-6 text-left md:text-center md:border-l-0 md:pl-0">
-                Burn the centralized web. A pirate network built on Kusama. <br className="hidden md:block"/>
+                Burn the centralized web. A decentralized network built on Kusama. <br className="hidden md:block"/>
                 Share location-aware content. Zero traces.
               </p>
             </motion.div>
@@ -85,9 +85,9 @@ export default function Home() {
               description="Navigate to content drops using compass bearings. No map pins. Hunt for the signal in the real world."
             />
             <FeatureCard 
-              icon={<Skull className="w-10 h-10 text-yellow-400" />}
-              title="Pirate Mesh"
-              description="Infrastructure run by the outcasts. Earn KNDL tokens for hosting encrypted shards on your local rig."
+              icon={<Flame className="w-10 h-10 text-yellow-400" />}
+              title="Ember Mesh"
+              description="Infrastructure run by the community. Earn KNDL tokens for hosting encrypted shards on your local rig."
             />
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function Home() {
       <section className="py-24 border-y border-primary/20 bg-black/50 backdrop-blur-sm">
         <div className="container px-4 mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
-            <StatItem value="12,403" label="Rogue Nodes" color="text-primary" />
+            <StatItem value="12,403" label="Active Sparks" color="text-primary" />
             <StatItem value="1.2 PB" label="Encrypted Data" color="text-cyan-400" />
             <StatItem value="850k" label="Ghost Proofs" color="text-yellow-400" />
             <StatItem value="$4.2M" label="Bounty Pool" color="text-white" />
