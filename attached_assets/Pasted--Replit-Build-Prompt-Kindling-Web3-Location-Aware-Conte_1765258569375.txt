@@ -1,0 +1,427 @@
+# Replit Build Prompt: Kindling Web3 Location-Aware Content Network
+
+## Project Overview
+Build a Web3 decentralized content network called "Kindling" that combines location-aware publishing with privacy-preserving cryptography on the Kusama blockchain. Users contribute compute/storage resources to earn "kindle" points for publishing rights. Publishers share location-tagged content with ZK-proofs protecting exact coordinates while subscribers receive compass directions to publisher locations.
+
+## Technical Stack Requirements
+- **Backend**: Rust (Substrate framework for Kusama parachain)
+- **Frontend**: Astro with TypeScript, React components for interactive elements
+- **Blockchain**: Substrate/Polkadot SDK
+- **Storage**: IPFS for content, PostgreSQL for indexing
+- **Cryptography**: arkworks-rs for ZK-SNARKs, libp2p for P2P networking
+
+## Project Structure
+```
+kindling/
+├── node/                 # Substrate blockchain node
+│   ├── Cargo.toml
+│   ├── runtime/         # Runtime logic
+│   └── pallets/         # Custom pallets
+├── frontend/            # Astro web application  
+│   ├── src/
+│   │   ├── pages/      # Astro pages
+│   │   ├── components/ # React/Astro components
+│   │   ├── lib/        # TypeScript SDK
+│   │   └── styles/     # Tailwind CSS
+│   └── astro.config.mjs
+├── circuits/            # ZK circuits
+│   └── location_proof/
+├── contracts/           # Smart contracts
+└── docker-compose.yml   # Development environment
+```
+
+## Core Implementation Tasks
+
+### 1. Rust Backend - Substrate Pallets
+
+#### A. Create `pallet-kindling-identity` 
+```rust
+// pallets/identity/src/lib.rs
+// Implement identity management with kindle scoring system
+
+#[pallet]
+pub mod pallet {
+    // Storage items:
+    // - Identities: Map<AccountId, KindlingIdentity>
+    // - KindleScores: Map<AccountId, u128>
+    // - ResourceContributions: Map<AccountId, ResourceMetrics>
+    
+    // Extrinsics:
+    // - create_identity(origin, initial_stake)
+    // - update_kindle_score(origin, resource_proof)
+    // - slash_identity(origin, account, reason)
+    
+    // Include exponential decay: score * e^(-0.1 * months_passed)
+}
+```
+
+#### B. Create `pallet-location-proof`
+```rust
+// pallets/location/src/lib.rs
+// ZK-SNARK verification for location proofs
+
+#[pallet] 
+pub mod pallet {
+    // Implement Groth16 proof verification
+    // Storage: LocationCommitments, UsedNullifiers
+    // Extrinsics:
+    // - submit_location_proof(proof, commitment, nullifier)
+    // - verify_proximity(account, reference_point, max_distance)
+    // - compute_bearing(subscriber_location, publisher_commitment)
+}
+```
+
+#### C. Create `pallet-content`
+```rust
+// pallets/content/src/lib.rs
+// Content publishing and access control
+
+#[pallet]
+pub mod pallet {
+    // Storage: ContentRegistry, Subscriptions, AccessControl
+    // Extrinsics:
+    // - publish_content(ipfs_hash, location_proof, metadata)
+    // - subscribe(publisher, payment)
+    // - access_content(content_id) -> Returns encrypted content + compass bearing
+}
+```
+
+### 2. ZK Circuit Implementation (Rust with arkworks)
+
+```rust
+// circuits/location_proof/src/lib.rs
+use ark_r1cs_std::prelude::*;
+use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisError};
+
+struct LocationProofCircuit {
+    // Private inputs
+    location: Option<(F, F)>,      // (latitude, longitude)  
+    randomness: Option<F>,
+    
+    // Public inputs
+    commitment: Option<F>,
+    reference_point: Option<(F, F)>,
+    max_distance: Option<F>,
+}
+
+impl ConstraintSynthesizer<F> for LocationProofCircuit {
+    fn generate_constraints(self, cs: ConstraintSystemRef<F>) -> Result<(), SynthesisError> {
+        // 1. Compute commitment = Poseidon(location || randomness)
+        // 2. Verify distance(location, reference_point) <= max_distance
+        // 3. Ensure location is valid GPS coordinates
+    }
+}
+
+// Implement proof generation and verification functions
+pub fn generate_proof(location: (f64, f64), reference: (f64, f64), max_dist: f64) -> Proof;
+pub fn verify_proof(proof: &Proof, public_inputs: &[F]) -> bool;
+```
+
+### 3. Astro Frontend Implementation
+
+#### A. Main Layout
+```astro
+---
+// src/layouts/Layout.astro
+import { WalletConnect } from '../components/WalletConnect';
+import { Navigation } from '../components/Navigation';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kindling - Location-Aware Content Network</title>
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-amber-50">
+    <Navigation client:load />
+    <WalletConnect client:load />
+    <main class="container mx-auto px-4 py-8">
+        <slot />
+    </main>
+</body>
+</html>
+```
+
+#### B. Publisher Dashboard Page
+```astro
+---
+// src/pages/publisher/dashboard.astro
+import Layout from '../../layouts/Layout.astro';
+import { PublisherMap } from '../../components/PublisherMap';
+import { ContentCreator } from '../../components/ContentCreator';
+import { KindleScore } from '../../components/KindleScore';
+
+const userAddress = Astro.cookies.get('wallet_address');
+---
+
+<Layout>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+            <ContentCreator client:load />
+            <PublisherMap client:only="react" />
+        </div>
+        <div>
+            <KindleScore address={userAddress} client:visible />
+        </div>
+    </div>
+</Layout>
+```
+
+#### C. React Component - Location Proof Generator
+```tsx
+// src/components/LocationProofGenerator.tsx
+import React, { useState } from 'react';
+import { generateLocationProof } from '../lib/zk-proofs';
+
+export function LocationProofGenerator() {
+    const [location, setLocation] = useState<GeolocationPosition | null>(null);
+    const [precision, setPrecision] = useState<'exact' | 'local' | 'regional'>('local');
+    const [proof, setProof] = useState<string | null>(null);
+    
+    const handleGenerateProof = async () => {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            const generatedProof = await generateLocationProof(
+                { lat: pos.coords.latitude, lng: pos.coords.longitude },
+                precision
+            );
+            setProof(generatedProof);
+        });
+    };
+    
+    return (
+        <div className="bg-white rounded-lg shadow-lg p-6">
+            <h2 className="text-2xl font-bold mb-4">Generate Location Proof</h2>
+            
+            <div className="space-y-4">
+                <select 
+                    value={precision} 
+                    onChange={(e) => setPrecision(e.target.value as any)}
+                    className="w-full p-2 border rounded"
+                >
+                    <option value="exact">Exact (0-10m)</option>
+                    <option value="local">Local (100m-1km)</option>
+                    <option value="regional">Regional (1-10km)</option>
+                </select>
+                
+                <button 
+                    onClick={handleGenerateProof}
+                    className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600"
+                >
+                    Generate ZK Proof
+                </button>
+                
+                {proof && (
+                    <div className="mt-4 p-4 bg-gray-100 rounded">
+                        <p className="text-sm font-mono break-all">{proof}</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+```
+
+#### D. TypeScript SDK
+```typescript
+// src/lib/kindling-sdk.ts
+import { ApiPromise, WsProvider } from '@polkadot/api';
+import { Keyring } from '@polkadot/keyring';
+import { create } from 'ipfs-http-client';
+
+export class KindlingSDK {
+    private api: ApiPromise;
+    private ipfs: any;
+    
+    constructor(private endpoint: string = 'ws://localhost:9944') {}
+    
+    async connect() {
+        const provider = new WsProvider(this.endpoint);
+        this.api = await ApiPromise.create({ provider });
+        this.ipfs = create({ url: 'http://localhost:5001' });
+    }
+    
+    async createIdentity(account: string, stake: bigint) {
+        const tx = this.api.tx.kindlingIdentity.createIdentity(stake);
+        return await tx.signAndSend(account);
+    }
+    
+    async publishContent(
+        content: string,
+        locationProof: any,
+        metadata: ContentMetadata
+    ) {
+        // 1. Encrypt content
+        const encrypted = await this.encryptContent(content);
+        
+        // 2. Upload to IPFS
+        const { cid } = await this.ipfs.add(encrypted);
+        
+        // 3. Submit to blockchain
+        const tx = this.api.tx.kindlingContent.publish(
+            cid.toString(),
+            locationProof,
+            metadata
+        );
+        
+        return await tx.signAndSend(account);
+    }
+    
+    async computeKindleScore(contributions: ResourceContributions): Promise<number> {
+        const weights = { storage: 1.0, compute: 2.0, bandwidth: 0.5, uptime: 0.3 };
+        const decay = Math.exp(-0.1 * contributions.monthsSinceContribution);
+        
+        return (
+            contributions.storage * weights.storage +
+            contributions.compute * weights.compute +
+            contributions.bandwidth * weights.bandwidth +
+            contributions.uptime * weights.uptime
+        ) * decay;
+    }
+}
+```
+
+### 4. P2P Networking Layer (Rust)
+```rust
+// node/src/network/p2p.rs
+use libp2p::{
+    kad::{Kademlia, KademliaConfig},
+    mdns::{Mdns, MdnsConfig},
+    swarm::SwarmBuilder,
+    PeerId, Transport,
+};
+
+pub struct KindlingNetwork {
+    swarm: Swarm<KindlingBehaviour>,
+    content_routes: HashMap<ContentId, Vec<PeerId>>,
+}
+
+impl KindlingNetwork {
+    pub async fn new() -> Result<Self> {
+        // Setup libp2p with Kademlia DHT for content routing
+        // Implement content replication based on kindle scores
+        // Add geographic awareness for node selection
+    }
+    
+    pub async fn store_content(&mut self, content: Content) -> Result<ContentRoute> {
+        // Select nodes based on kindle score and geography
+        // Replicate with factor of 5
+        // Return content route for retrieval
+    }
+}
+```
+
+### 5. Docker Development Environment
+```yaml
+# docker-compose.yml
+version: '3.8'
+
+services:
+  substrate-node:
+    build: ./node
+    ports:
+      - "9944:9944"  # WebSocket RPC
+      - "9933:9933"  # HTTP RPC
+      - "30333:30333" # P2P
+    volumes:
+      - ./data:/data
+    command: --dev --rpc-external --rpc-cors all
+
+  ipfs:
+    image: ipfs/kubo:latest
+    ports:
+      - "5001:5001"  # API
+      - "8080:8080"  # Gateway
+    volumes:
+      - ./ipfs:/data/ipfs
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: kindling
+      POSTGRES_PASSWORD: kindling123
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4321:4321"
+    environment:
+      PUBLIC_WS_ENDPOINT: ws://localhost:9944
+      PUBLIC_IPFS_GATEWAY: http://localhost:8080
+    volumes:
+      - ./frontend:/app
+    command: npm run dev
+```
+
+## Key Features to Implement
+
+1. **Kindle Scoring System**
+   - Track storage (GB-hours), compute (CPU-hours), bandwidth (GB), uptime
+   - Apply exponential decay with λ=0.1 monthly
+   - Minimum 1000 kindle score to publish
+
+2. **ZK Location Proofs**
+   - Generate Groth16 proofs <2.1 seconds
+   - Verify on-chain for <0.05 KNDL
+   - Support 5 precision levels (exact to approximate)
+
+3. **Compass Navigation**
+   - Calculate bearing with ±15° privacy noise
+   - Display distance in ranges (nearby/local/regional/distant)
+   - Rate limit to 10 queries/hour
+
+4. **Content System**
+   - AES-256-GCM encryption with ECDH key exchange
+   - IPFS storage with on-chain content registry
+   - Subscription management with automatic payments
+
+5. **P2P Mesh Network**
+   - Kademlia DHT for content routing
+   - Geographic-aware node selection
+   - 5x replication factor
+
+## Testing Requirements
+
+1. **Unit Tests** (Rust)
+   - Test all pallet functions
+   - Verify ZK proof generation/verification
+   - Test kindle score calculations
+
+2. **Integration Tests**
+   - End-to-end content publishing flow
+   - Location proof with privacy verification
+   - P2P content replication
+
+3. **Frontend Tests** (Vitest)
+   - Component rendering tests
+   - SDK function tests
+   - User flow testing
+
+## Performance Targets
+- Proof generation: <2.1 seconds
+- Proof verification: <20ms
+- Content encryption (1MB): <50ms
+- Kindle score update: <5ms
+- Network capacity: Support 10,000 nodes
+
+## Security Considerations
+- Implement rate limiting for location queries
+- Add slashing for false resource claims (10% stake)
+- Use nullifiers to prevent proof replay
+- Apply differential privacy (ε = ln(3)) to location data
+
+## Deliverables
+1. Fully functional Substrate node with 3 custom pallets
+2. Astro frontend with wallet integration and dashboard
+3. ZK circuit implementation with benchmarks
+4. Docker setup for local development
+5. Comprehensive test suite with >80% coverage
+6. README with setup instructions and API documentation
+
+## Start with:
+Create the basic project structure, implement the identity pallet with kindle scoring, set up the Astro frontend with wallet connection, and create a simple proof-of-concept for location proof generation. Focus on getting a minimal viable version running before adding advanced features.
