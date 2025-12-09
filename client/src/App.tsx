@@ -7,6 +7,7 @@ import { Navigation } from "@/components/Navigation";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Publish from "@/pages/Publish";
+import Whitepaper from "@/pages/Whitepaper";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/publish" component={Publish} />
+      <Route path="/whitepaper" component={Whitepaper} />
       <Route component={NotFound} />
     </Switch>
   );

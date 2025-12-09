@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Shield, Radio, Share2, Zap, Skull, Flame, Crosshair } from "lucide-react";
+import { Shield, Share2, Zap, Skull, Crosshair } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import heroImage from "@assets/generated_images/cyberpunk_pirate_data-ship_burning_with_digital_fire_in_a_neon_city_glitchscape.png";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -10,16 +9,10 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground overflow-hidden font-sans">
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        {/* Background Image with Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={heroImage} 
-            alt="Kindling Network" 
-            className="w-full h-full object-cover opacity-60 mix-blend-screen"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
-          <div className="absolute inset-0 bg-scanlines opacity-20 pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background))_90%)]" />
+        {/* Minimal Background - No Image */}
+        <div className="absolute inset-0 z-0 bg-background">
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,95,31,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,95,31,0.03)_1px,transparent_1px)] bg-[size:64px_64px]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background))_100%)]" />
         </div>
 
         <div className="container relative z-10 px-4 pt-20">
@@ -59,9 +52,11 @@ export default function Home() {
                   </span>
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="h-14 px-10 text-xl font-display tracking-wider border-cyan-500/50 text-cyan-400 hover:bg-cyan-950/30 hover:text-cyan-300 clip-corner">
-                Whitepaper_v1.0
-              </Button>
+              <Link href="/whitepaper">
+                <Button size="lg" variant="outline" className="h-14 px-10 text-xl font-display tracking-wider border-cyan-500/50 text-cyan-400 hover:bg-cyan-950/30 hover:text-cyan-300 clip-corner">
+                  Whitepaper_v1.0
+                </Button>
+              </Link>
             </motion.div>
           </div>
         </div>
@@ -71,9 +66,6 @@ export default function Home() {
           COORD: 34.0522° N, 118.2437° W<br/>
           NET_STATUS: UNSTABLE<br/>
           ENCRYPTION: AES-256-GCM
-        </div>
-        <div className="absolute top-1/2 right-10 -translate-y-1/2 w-1 h-32 bg-primary/20 hidden md:block">
-          <div className="w-full h-1/3 bg-primary animate-pulse" />
         </div>
       </section>
 
