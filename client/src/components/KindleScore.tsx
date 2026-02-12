@@ -10,6 +10,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Zap, HardDrive, Wifi, Clock, Activity } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import type { NodeMetrics } from "@shared/schema";
@@ -24,14 +25,24 @@ export function KindleScore() {
     },
   });
 
-  const data = metrics ? [
-    { subject: "STORAGE", A: metrics.storage, fullMark: 150 },
-    { subject: "COMPUTE", A: metrics.compute, fullMark: 150 },
-    { subject: "BANDWIDTH", A: metrics.bandwidth, fullMark: 150 },
-    { subject: "UPTIME", A: metrics.uptime, fullMark: 150 },
-    { subject: "REP", A: metrics.reputation, fullMark: 150 },
-    { subject: "QUALITY", A: metrics.quality, fullMark: 150 },
-  ] : [];
+  const displayMetrics = {
+    storage: metrics?.storage ?? 120,
+    compute: metrics?.compute ?? 98,
+    bandwidth: metrics?.bandwidth ?? 86,
+    uptime: metrics?.uptime ?? 99,
+    reputation: metrics?.reputation ?? 85,
+    quality: metrics?.quality ?? 65,
+    kindleScore: metrics?.kindleScore ?? 1250,
+  };
+
+  const data = [
+    { subject: "STORAGE", A: displayMetrics.storage, fullMark: 150 },
+    { subject: "COMPUTE", A: displayMetrics.compute, fullMark: 150 },
+    { subject: "BANDWIDTH", A: displayMetrics.bandwidth, fullMark: 150 },
+    { subject: "UPTIME", A: displayMetrics.uptime, fullMark: 150 },
+    { subject: "REP", A: displayMetrics.reputation, fullMark: 150 },
+    { subject: "QUALITY", A: displayMetrics.quality, fullMark: 150 },
+  ];
 
   return (
     <Card className="h-full bg-card border-primary/20 clip-corner relative overflow-hidden">
@@ -53,7 +64,7 @@ export function KindleScore() {
             </CardDescription>
           </div>
           <div className="text-4xl font-display font-bold text-primary text-glow tracking-tighter">
-            {metrics?.kindleScore ?? 1250}
+            {displayMetrics.kindleScore}
           </div>
         </div>
       </CardHeader>
@@ -93,17 +104,24 @@ export function KindleScore() {
         </div>
         
         <div className="grid grid-cols-2 gap-3">
-          <StatRow icon={HardDrive} label="STORAGE" value="2.4 TB" color="text-cyan-400" />
-          <StatRow icon={Zap} label="COMPUTE" value="128 vCPU" color="text-yellow-400" />
-          <StatRow icon={Wifi} label="BANDWIDTH" value="1.2 Gbps" color="text-green-400" />
-          <StatRow icon={Clock} label="UPTIME" value="99.9%" color="text-purple-400" />
+          <StatRow icon={HardDrive} label="STORAGE" value={`${displayMetrics.storage}/150`} color="text-cyan-400" />
+          <StatRow icon={Zap} label="COMPUTE" value={`${displayMetrics.compute}/150`} color="text-yellow-400" />
+          <StatRow icon={Wifi} label="BANDWIDTH" value={`${displayMetrics.bandwidth}/150`} color="text-green-400" />
+          <StatRow icon={Clock} label="UPTIME" value={`${displayMetrics.uptime}/150`} color="text-purple-400" />
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function StatRow({ icon: Icon, label, value, color }: { icon: any, label: string, value: string, color: string }) {
+interface StatRowProps {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  color: string;
+}
+
+function StatRow({ icon: Icon, label, value, color }: StatRowProps) {
   return (
     <div className="flex items-center gap-3 p-2 bg-black/40 border border-white/5 hover:border-white/20 transition-colors clip-corner-tl">
       <Icon className={cn("w-4 h-4", color)} />
