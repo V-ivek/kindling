@@ -17,6 +17,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+export const precisionLevels = ["exact", "precise", "local", "regional"] as const;
+export const precisionSchema = z.enum(precisionLevels);
+
 export const content = pgTable("content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
@@ -29,11 +32,34 @@ export const content = pgTable("content", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertContentSchema = createInsertSchema(content).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertContentSchema = createInsertSchema(content)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    title: z
+      .string()
+      .trim()
+      .min(3, "Title must be at least 3 characters")
+      .max(120, "Title must be at most 120 characters"),
+    body: z
+      .string()
+      .trim()
+      .min(10, "Body must be at least 10 characters")
+      .max(5000, "Body must be at most 5000 characters"),
+    latitude: z
+      .number()
+      .min(-90, "Latitude must be between -90 and 90")
+      .max(90, "Latitude must be between -90 and 90"),
+    longitude: z
+      .number()
+      .min(-180, "Longitude must be between -180 and 180")
+      .max(180, "Longitude must be between -180 and 180"),
+    precision: precisionSchema,
+    locationProof: z.string().trim().min(1).max(512).optional().nullable(),
+  });
 
 export type InsertContent = z.infer<typeof insertContentSchema>;
 export type Content = typeof content.$inferSelect;

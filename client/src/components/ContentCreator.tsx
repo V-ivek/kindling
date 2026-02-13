@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -9,14 +8,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, MapPin, Loader2, CheckCircle2, AlertTriangle, Radio } from "lucide-react";
+import { MapPin, Loader2, CheckCircle2, AlertTriangle, Radio } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { insertContentSchema, precisionLevels, type InsertContent } from "@shared/schema";
 
-const formSchema = z.object({
-  title: z.string().min(2, "Title must be at least 2 characters"),
-  body: z.string().min(10, "Description must be at least 10 characters"),
-  precision: z.string(),
+const formSchema = insertContentSchema.pick({
+  title: true,
+  body: true,
+  precision: true,
 });
+
+type ContentFormValues = Pick<InsertContent, "title" | "body" | "precision">;
+
+const precisionLabels: Record<(typeof precisionLevels)[number], string> = {
+  exact: "EXACT (0-10m)",
+  precise: "PRECISE (10-100m)",
+  local: "LOCAL (100m-1km)",
+  regional: "REGIONAL (1-10km)",
+};
 
 export function ContentCreator() {
   const { toast } = useToast();
@@ -51,7 +60,7 @@ export function ContentCreator() {
     }
   }, []);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<ContentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
@@ -61,7 +70,7 @@ export function ContentCreator() {
   });
 
   const createContentMutation = useMutation({
-    mutationFn: async (values: z.infer<typeof formSchema>) => {
+    mutationFn: async (values: ContentFormValues) => {
       if (!location) throw new Error("Location not available");
       
       const response = await fetch("/api/content", {
@@ -116,7 +125,7 @@ export function ContentCreator() {
     }, 1500);
   }
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: ContentFormValues) {
     if (!isVerified) {
       toast({
         variant: "destructive",
@@ -194,10 +203,11 @@ export function ContentCreator() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="bg-card border-primary/30 rounded-none">
-                      <SelectItem value="exact" className="font-mono text-xs">EXACT (0-10m)</SelectItem>
-                      <SelectItem value="precise" className="font-mono text-xs">PRECISE (10-100m)</SelectItem>
-                      <SelectItem value="local" className="font-mono text-xs">LOCAL (100m-1km)</SelectItem>
-                      <SelectItem value="regional" className="font-mono text-xs">REGIONAL (1-10km)</SelectItem>
+                      {precisionLevels.map((level) => (
+                        <SelectItem key={level} value={level} className="font-mono text-xs">
+                          {precisionLabels[level]}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
