@@ -19,6 +19,7 @@ export type User = typeof users.$inferSelect;
 
 export const precisionLevels = ["exact", "precise", "local", "regional"] as const;
 export const precisionSchema = z.enum(precisionLevels);
+export type Precision = z.infer<typeof precisionSchema>;
 
 export const content = pgTable("content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -76,10 +77,39 @@ export const nodeMetrics = pgTable("node_metrics", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics).omit({
-  id: true,
-  updatedAt: true,
-});
+const metricValueSchema = z
+  .number()
+  .int()
+  .min(0, "Metric values must be between 0 and 150")
+  .max(150, "Metric values must be between 0 and 150");
+
+const kindleScoreSchema = z
+  .number()
+  .int()
+  .min(0, "Kindle score must be zero or greater")
+  .max(1000000, "Kindle score is unrealistically high");
+
+export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics)
+  .omit({
+    id: true,
+    updatedAt: true,
+  })
+  .extend({
+    storage: metricValueSchema,
+    compute: metricValueSchema,
+    bandwidth: metricValueSchema,
+    uptime: metricValueSchema,
+    reputation: metricValueSchema,
+    quality: metricValueSchema,
+    kindleScore: kindleScoreSchema,
+  });
+
+export const updateNodeMetricsSchema = insertNodeMetricsSchema
+  .partial()
+  .refine((metrics) => Object.keys(metrics).length > 0, {
+    message: "Provide at least one metric field to update",
+  });
 
 export type InsertNodeMetrics = z.infer<typeof insertNodeMetricsSchema>;
+export type UpdateNodeMetrics = z.infer<typeof updateNodeMetricsSchema>;
 export type NodeMetrics = typeof nodeMetrics.$inferSelect;
