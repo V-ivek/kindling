@@ -1,4 +1,15 @@
-import { users, content, nodeMetrics, type User, type InsertUser, type Content, type InsertContent, type NodeMetrics, type InsertNodeMetrics } from "@shared/schema";
+import {
+  users,
+  content,
+  nodeMetrics,
+  type User,
+  type InsertUser,
+  type Content,
+  type InsertContent,
+  type NodeMetrics,
+  type InsertNodeMetrics,
+  type Precision,
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 
@@ -10,7 +21,7 @@ export interface IStorage {
   
   // Content methods
   getContent(id: string): Promise<Content | undefined>;
-  getAllContent(): Promise<Content[]>;
+  getAllContent(options?: { precision?: Precision; limit?: number }): Promise<Content[]>;
   createContent(content: InsertContent): Promise<Content>;
   
   // Node metrics methods
@@ -44,7 +55,30 @@ export class DatabaseStorage implements IStorage {
     return item || undefined;
   }
 
-  async getAllContent(): Promise<Content[]> {
+  async getAllContent(options: { precision?: Precision; limit?: number } = {}): Promise<Content[]> {
+    const { precision, limit } = options;
+
+    if (precision && typeof limit === "number") {
+      return db
+        .select()
+        .from(content)
+        .where(eq(content.precision, precision))
+        .orderBy(sql`${content.createdAt} DESC`)
+        .limit(limit);
+    }
+
+    if (precision) {
+      return db
+        .select()
+        .from(content)
+        .where(eq(content.precision, precision))
+        .orderBy(sql`${content.createdAt} DESC`);
+    }
+
+    if (typeof limit === "number") {
+      return db.select().from(content).orderBy(sql`${content.createdAt} DESC`).limit(limit);
+    }
+
     return db.select().from(content).orderBy(sql`${content.createdAt} DESC`);
   }
 
