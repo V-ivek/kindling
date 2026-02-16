@@ -1,8 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertContentSchema, insertNodeMetricsSchema } from "@shared/schema";
+import {
+  insertContentSchema,
+  updateNodeMetricsSchema,
+} from "@shared/schema";
 import { z } from "zod";
+import { contentListQuerySchema } from "./validation";
+import { applyPrecisionMask } from "./location";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -11,9 +16,13 @@ export async function registerRoutes(
   // Content routes
   app.get("/api/content", async (req, res) => {
     try {
-      const allContent = await storage.getAllContent();
+      const query = contentListQuerySchema.parse(req.query);
+      const allContent = await storage.getAllContent(query);
       res.json(allContent);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
       console.error("Error fetching content:", error);
       res.status(500).json({ error: "Failed to fetch content" });
     }
@@ -35,7 +44,8 @@ export async function registerRoutes(
   app.post("/api/content", async (req, res) => {
     try {
       const parsed = insertContentSchema.parse(req.body);
-      const content = await storage.createContent(parsed);
+      const maskedContent = applyPrecisionMask(parsed);
+      const content = await storage.createContent(maskedContent);
       res.status(201).json(content);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -72,7 +82,7 @@ export async function registerRoutes(
 
   app.post("/api/node/metrics", async (req, res) => {
     try {
-      const parsed = insertNodeMetricsSchema.partial().parse(req.body);
+      const parsed = updateNodeMetricsSchema.parse(req.body);
       const metrics = await storage.upsertNodeMetrics(parsed);
       res.json(metrics);
     } catch (error) {
