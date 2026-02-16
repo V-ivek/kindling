@@ -7,6 +7,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { contentListQuerySchema } from "./validation";
+import { applyPrecisionMask } from "./location";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -43,7 +44,8 @@ export async function registerRoutes(
   app.post("/api/content", async (req, res) => {
     try {
       const parsed = insertContentSchema.parse(req.body);
-      const content = await storage.createContent(parsed);
+      const maskedContent = applyPrecisionMask(parsed);
+      const content = await storage.createContent(maskedContent);
       res.status(201).json(content);
     } catch (error) {
       if (error instanceof z.ZodError) {

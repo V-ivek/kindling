@@ -9,6 +9,7 @@ Kindling is a decentralized content distribution platform that combines location
 ## Features
 
 - **Location-Aware Content Publishing** - Drop encrypted content at your current coordinates with configurable precision masking
+- **Server-Enforced Coordinate Obfuscation** - Coordinates are quantized by selected precision (`exact`, `precise`, `local`, `regional`) before storage
 - **Zero-Knowledge Location Proofs** - Prove your zone without revealing exact coordinates using simulated ZK-SNARK circuits
 - **Interactive Map Dashboard** - Real-time visualization of nearby content signals and network nodes
 - **Node Performance Metrics** - Track storage, compute, bandwidth, uptime, reputation, and quality scores via radar charts
@@ -72,7 +73,7 @@ The app runs at `http://localhost:5000`.
 |--------|---------------------|------------------------------|
 | GET    | `/api/content`      | Fetch published content (supports `?precision=<exact\|precise\|local\|regional>&limit=1..200`) |
 | GET    | `/api/content/:id`  | Fetch a single content item  |
-| POST   | `/api/content`      | Publish new content          |
+| POST   | `/api/content`      | Publish new content (coordinates are masked according to `precision` before persistence) |
 | GET    | `/api/node/metrics` | Get node performance metrics |
 | POST   | `/api/node/metrics` | Update node metrics (partial payload, at least one field required) |
 
