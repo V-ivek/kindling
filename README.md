@@ -71,7 +71,7 @@ The app runs at `http://localhost:5000`.
 
 | Method | Endpoint            | Description                  |
 |--------|---------------------|------------------------------|
-| GET    | `/api/content`      | Fetch published content (supports `?precision=<exact\|precise\|local\|regional>&limit=1..200`) |
+| GET    | `/api/content`      | Fetch published content (supports `?precision=<exact\|precise\|local\|regional>&limit=1..200&minLat=&maxLat=&minLon=&maxLon=` for map-bounded queries) |
 | GET    | `/api/content/:id`  | Fetch a single content item  |
 | POST   | `/api/content`      | Publish new content (coordinates are masked according to `precision` before persistence) |
 | GET    | `/api/node/metrics` | Get node performance metrics |

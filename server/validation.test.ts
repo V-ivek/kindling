@@ -24,6 +24,43 @@ test("content list query rejects out-of-range limits", () => {
   assert.throws(() => contentListQuerySchema.parse({ limit: "999" }));
 });
 
+test("content list query parses valid map bounds", () => {
+  const parsed = contentListQuerySchema.parse({
+    minLat: "25.1",
+    maxLat: "25.5",
+    minLon: "55.1",
+    maxLon: "55.6",
+  });
+
+  assert.deepEqual(parsed, {
+    minLat: 25.1,
+    maxLat: 25.5,
+    minLon: 55.1,
+    maxLon: 55.6,
+  });
+});
+
+test("content list query requires complete latitude and longitude bounds", () => {
+  assert.throws(() => contentListQuerySchema.parse({ minLat: "25.1" }));
+  assert.throws(() => contentListQuerySchema.parse({ maxLat: "25.5" }));
+  assert.throws(() => contentListQuerySchema.parse({ minLon: "55.1" }));
+  assert.throws(() => contentListQuerySchema.parse({ maxLon: "55.6" }));
+});
+
+test("content list query rejects inverted bounds", () => {
+  assert.throws(() =>
+    contentListQuerySchema.parse({ minLat: "25.5", maxLat: "25.1" }),
+  );
+  assert.throws(() =>
+    contentListQuerySchema.parse({ minLon: "55.6", maxLon: "55.1" }),
+  );
+});
+
+test("content list query rejects out-of-range map bounds", () => {
+  assert.throws(() => contentListQuerySchema.parse({ minLat: "-91", maxLat: "10" }));
+  assert.throws(() => contentListQuerySchema.parse({ minLon: "20", maxLon: "181" }));
+});
+
 test("node metrics updates require at least one field", () => {
   assert.throws(() => updateNodeMetricsSchema.parse({}));
 });
