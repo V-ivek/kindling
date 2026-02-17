@@ -5,9 +5,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Shield, Lock, MapPin, Check, EyeOff, Radio } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { precisionLevels } from "@shared/schema";
+
+const precisionLabels: Record<(typeof precisionLevels)[number], string> = {
+  exact: "EXACT (0-10m)",
+  precise: "PRECISE (10-100m)",
+  local: "LOCAL (100m-1km)",
+  regional: "REGIONAL (1-10km)",
+};
 
 export function LocationProofGenerator({ onProofGenerated }: { onProofGenerated?: (proof: string) => void }) {
-  const [precision, setPrecision] = useState("local");
+  const [precision, setPrecision] = useState<(typeof precisionLevels)[number]>("local");
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [proof, setProof] = useState<string | null>(null);
@@ -77,15 +85,20 @@ export function LocationProofGenerator({ onProofGenerated }: { onProofGenerated?
       <CardContent className="space-y-6 pt-6 flex-1 flex flex-col justify-center">
         <div className="space-y-2">
           <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Masking Precision</label>
-          <Select value={precision} onValueChange={setPrecision} disabled={isGenerating}>
+          <Select
+            value={precision}
+            onValueChange={(value) => setPrecision(value as (typeof precisionLevels)[number])}
+            disabled={isGenerating}
+          >
             <SelectTrigger className="bg-black/40 border-primary/30 rounded-none font-mono text-sm focus:ring-primary/50 h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-card border-primary/30 rounded-none">
-              <SelectItem value="exact" className="font-mono text-xs">EXACT (0-10m)</SelectItem>
-              <SelectItem value="precise" className="font-mono text-xs">PRECISE (10-100m)</SelectItem>
-              <SelectItem value="local" className="font-mono text-xs">LOCAL (100m-1km)</SelectItem>
-              <SelectItem value="regional" className="font-mono text-xs">REGIONAL (1-10km)</SelectItem>
+              {precisionLevels.map((level) => (
+                <SelectItem key={level} value={level} className="font-mono text-xs">
+                  {precisionLabels[level]}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2 text-[10px] font-mono text-cyan-500 mt-2">
