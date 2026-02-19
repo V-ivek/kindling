@@ -55,5 +55,14 @@ export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics).omit({
   updatedAt: true,
 });
 
+export const updateNodeMetricsSchema = insertNodeMetricsSchema
+  .partial()
+  .refine(
+    (metrics) => Object.values(metrics).some((value) => value !== undefined),
+    {
+      message: "At least one metric must be provided",
+    },
+  );
+
 export type InsertNodeMetrics = z.infer<typeof insertNodeMetricsSchema>;
 export type NodeMetrics = typeof nodeMetrics.$inferSelect;
