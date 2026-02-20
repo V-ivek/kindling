@@ -29,11 +29,22 @@ export const content = pgTable("content", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertContentSchema = createInsertSchema(content).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const contentPrecisionLevels = ["exact", "precise", "local", "regional"] as const;
+
+export const insertContentSchema = createInsertSchema(content)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    title: z.string().trim().min(2, "Title must be at least 2 characters").max(120, "Title must be at most 120 characters"),
+    body: z.string().trim().min(10, "Body must be at least 10 characters").max(5000, "Body must be at most 5000 characters"),
+    latitude: z.number().min(-90, "Latitude must be between -90 and 90").max(90, "Latitude must be between -90 and 90"),
+    longitude: z.number().min(-180, "Longitude must be between -180 and 180").max(180, "Longitude must be between -180 and 180"),
+    precision: z.enum(contentPrecisionLevels).default("local"),
+    locationProof: z.string().trim().max(1024, "Location proof must be at most 1024 characters").nullable().optional(),
+  });
 
 export type InsertContent = z.infer<typeof insertContentSchema>;
 export type Content = typeof content.$inferSelect;
@@ -50,10 +61,32 @@ export const nodeMetrics = pgTable("node_metrics", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics).omit({
-  id: true,
-  updatedAt: true,
-});
+const nodeMetricValueSchema = z.number().int().min(0, "Metric values must be at least 0").max(150, "Metric values must be at most 150");
+const kindleScoreValueSchema = z.number().int().min(0, "Kindle score must be at least 0").max(100_000, "Kindle score must be at most 100000");
+
+export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics)
+  .omit({
+    id: true,
+    updatedAt: true,
+  })
+  .extend({
+    storage: nodeMetricValueSchema.optional(),
+    compute: nodeMetricValueSchema.optional(),
+    bandwidth: nodeMetricValueSchema.optional(),
+    uptime: nodeMetricValueSchema.optional(),
+    reputation: nodeMetricValueSchema.optional(),
+    quality: nodeMetricValueSchema.optional(),
+    kindleScore: kindleScoreValueSchema.optional(),
+  });
+
+export const updateNodeMetricsSchema = insertNodeMetricsSchema
+  .partial()
+  .refine(
+    (metrics) => Object.values(metrics).some((value) => value !== undefined),
+    {
+      message: "At least one metric must be provided",
+    },
+  );
 
 export type InsertNodeMetrics = z.infer<typeof insertNodeMetricsSchema>;
 export type NodeMetrics = typeof nodeMetrics.$inferSelect;
