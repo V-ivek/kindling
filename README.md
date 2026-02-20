@@ -76,6 +76,19 @@ The app runs at `http://localhost:5000`.
 | GET    | `/api/node/metrics` | Get node performance metrics |
 | POST   | `/api/node/metrics` | Update node metrics          |
 
+## Validation Rules
+
+- `POST /api/content`
+  - `title`: 2-120 chars
+  - `body`: 10-5000 chars
+  - `latitude`: `-90` to `90`
+  - `longitude`: `-180` to `180`
+  - `precision`: `exact | precise | local | regional`
+- `POST /api/node/metrics`
+  - At least one field required
+  - `storage`, `compute`, `bandwidth`, `uptime`, `reputation`, `quality`: `0-150`
+  - `kindleScore`: `0-100000`
+
 ## License
 
 MIT
