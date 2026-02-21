@@ -1,17 +1,27 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertContentSchema, insertNodeMetricsSchema } from "@shared/schema";
+import type { Server } from "http";
+import type { IStorage } from "./storage";
+import { insertContentSchema, updateNodeMetricsSchema } from "@shared/schema";
 import { z } from "zod";
+
+interface RegisterRoutesOptions {
+  storage?: Pick<
+    IStorage,
+    "getAllContent" | "getContent" | "createContent" | "getNodeMetrics" | "upsertNodeMetrics"
+  >;
+}
 
 export async function registerRoutes(
   httpServer: Server,
-  app: Express
+  app: Express,
+  options: RegisterRoutesOptions = {},
 ): Promise<Server> {
+  const routeStorage = options.storage ?? (await import("./storage")).storage;
+
   // Content routes
   app.get("/api/content", async (req, res) => {
     try {
-      const allContent = await storage.getAllContent();
+      const allContent = await routeStorage.getAllContent();
       res.json(allContent);
     } catch (error) {
       console.error("Error fetching content:", error);
@@ -21,7 +31,7 @@ export async function registerRoutes(
 
   app.get("/api/content/:id", async (req, res) => {
     try {
-      const content = await storage.getContent(req.params.id);
+      const content = await routeStorage.getContent(req.params.id);
       if (!content) {
         return res.status(404).json({ error: "Content not found" });
       }
@@ -35,7 +45,7 @@ export async function registerRoutes(
   app.post("/api/content", async (req, res) => {
     try {
       const parsed = insertContentSchema.parse(req.body);
-      const content = await storage.createContent(parsed);
+      const content = await routeStorage.createContent(parsed);
       res.status(201).json(content);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -49,10 +59,10 @@ export async function registerRoutes(
   // Node metrics routes
   app.get("/api/node/metrics", async (req, res) => {
     try {
-      const metrics = await storage.getNodeMetrics();
+      const metrics = await routeStorage.getNodeMetrics();
       if (!metrics) {
         // Return default metrics if none exist
-        const defaultMetrics = await storage.upsertNodeMetrics({
+        const defaultMetrics = await routeStorage.upsertNodeMetrics({
           storage: 120,
           compute: 98,
           bandwidth: 86,
@@ -72,8 +82,8 @@ export async function registerRoutes(
 
   app.post("/api/node/metrics", async (req, res) => {
     try {
-      const parsed = insertNodeMetricsSchema.partial().parse(req.body);
-      const metrics = await storage.upsertNodeMetrics(parsed);
+      const parsed = updateNodeMetricsSchema.parse(req.body);
+      const metrics = await routeStorage.upsertNodeMetrics(parsed);
       res.json(metrics);
     } catch (error) {
       if (error instanceof z.ZodError) {
