@@ -50,10 +50,32 @@ export const nodeMetrics = pgTable("node_metrics", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics).omit({
-  id: true,
-  updatedAt: true,
-});
+const nodeMetricValueSchema = z.number().int().min(0, "Metric values must be at least 0").max(150, "Metric values must be at most 150");
+const kindleScoreValueSchema = z.number().int().min(0, "Kindle score must be at least 0").max(100_000, "Kindle score must be at most 100000");
+
+export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics)
+  .omit({
+    id: true,
+    updatedAt: true,
+  })
+  .extend({
+    storage: nodeMetricValueSchema.optional(),
+    compute: nodeMetricValueSchema.optional(),
+    bandwidth: nodeMetricValueSchema.optional(),
+    uptime: nodeMetricValueSchema.optional(),
+    reputation: nodeMetricValueSchema.optional(),
+    quality: nodeMetricValueSchema.optional(),
+    kindleScore: kindleScoreValueSchema.optional(),
+  });
+
+export const updateNodeMetricsSchema = insertNodeMetricsSchema
+  .partial()
+  .refine(
+    (metrics) => Object.values(metrics).some((value) => value !== undefined),
+    {
+      message: "At least one metric must be provided",
+    },
+  );
 
 export type InsertNodeMetrics = z.infer<typeof insertNodeMetricsSchema>;
 export type NodeMetrics = typeof nodeMetrics.$inferSelect;
