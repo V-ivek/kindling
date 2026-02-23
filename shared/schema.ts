@@ -29,11 +29,16 @@ export const content = pgTable("content", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertContentSchema = createInsertSchema(content).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertContentSchema = createInsertSchema(content)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+  });
 
 export type InsertContent = z.infer<typeof insertContentSchema>;
 export type Content = typeof content.$inferSelect;
@@ -54,6 +59,12 @@ export const insertNodeMetricsSchema = createInsertSchema(nodeMetrics).omit({
   id: true,
   updatedAt: true,
 });
+
+export const updateNodeMetricsSchema = insertNodeMetricsSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one node metric field must be provided",
+  });
 
 export type InsertNodeMetrics = z.infer<typeof insertNodeMetricsSchema>;
 export type NodeMetrics = typeof nodeMetrics.$inferSelect;
