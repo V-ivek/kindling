@@ -1,7 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertContentSchema, insertNodeMetricsSchema } from "@shared/schema";
+import {
+  insertContentSchema,
+  updateNodeMetricsSchema,
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -72,7 +75,7 @@ export async function registerRoutes(
 
   app.post("/api/node/metrics", async (req, res) => {
     try {
-      const parsed = insertNodeMetricsSchema.partial().parse(req.body);
+      const parsed = updateNodeMetricsSchema.parse(req.body);
       const metrics = await storage.upsertNodeMetrics(parsed);
       res.json(metrics);
     } catch (error) {
